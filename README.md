@@ -18,10 +18,6 @@ Also, use this code at your own risk.
 
 <img src="readme_images/GUI.png" alt="GUI application" width="60%">
 
-## Discord
-
-Join the community if you want quick replies to issues, have new feature requests, etc.: https://discord.gg/En2Wm6a5RV
-
 ## Requirements
 
 * Works on the official 7DS PC Beta Client: https://7dsgc.netmarble.com/en/pcclient.
