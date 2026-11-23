@@ -1603,12 +1603,6 @@ class AboutTab(QWidget):
         github_btn.clicked.connect(lambda: self.open_url("https://github.com/PhantomPilots/AutoFarming"))
         btn_layout.addWidget(github_btn)
 
-        # Discord button
-        discord_btn = QPushButton("💬 Discord")
-        discord_btn.setStyleSheet("background-color: #7289DA; color: white; font-weight: bold; padding: 8px 16px;")
-        discord_btn.clicked.connect(lambda: self.open_url("https://discord.gg/En2Wm6a5RV"))
-        btn_layout.addWidget(discord_btn)
-
         btn_layout.addStretch(1)
         layout.addLayout(btn_layout)
 
@@ -1662,9 +1656,7 @@ class AboutTab(QWidget):
         cta_label = QLabel()
         cta_label.setWordWrap(True)
         cta_label.setAlignment(Qt.AlignCenter)
-        cta_label.setText(
-            "<p><em>Open a farmer tab to set it up and run it. Questions? Our Discord community can help.</em></p>"
-        )
+        cta_label.setText("<p><em>Open a farmer tab to set it up and run it.</em></p>")
         cta_label.setStyleSheet(f"font-size: 13px; color: {C['dim']}; line-height: 1.4; font-style: italic;")
         layout.addWidget(cta_label)
 
@@ -1691,8 +1683,6 @@ class AboutTab(QWidget):
             QDesktopServices.openUrl(QUrl(url))
             if "github" in url.lower():
                 self.status_label.setText("🐙 Opening GitHub repository...")
-            elif "discord" in url.lower():
-                self.status_label.setText("💬 Opening Discord invite...")
             else:
                 self.status_label.setText(f"🌐 Opening {url}...")
 

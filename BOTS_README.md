@@ -64,7 +64,7 @@ In `scripts/DogsFloor4Farmer.py`. It needs the following team (left to right):
 
 Start the script from within the Dogs floor selection screen.<br>
 
-**Disclaimer**: Due to RNG, this bot is in *beta* testing mode and will fail a lot. If you try it, please join our Discord and let us know of specific logic/strategies you'd fix/follow instead.<br>
+**Disclaimer**: Due to RNG, this bot is in *beta* testing mode and will fail a lot.<br>
 
 ## Hraesvelgr (Bird) farming script
 
