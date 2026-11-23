@@ -67,7 +67,6 @@ class GuildBossFarmer(IFarmer):
 
     def _reset_result_tracking(self):
         self._result_handled = False
-        self._result_navigation_requested = False
 
     def handle_global_state(self, login_return_state):
         if not isinstance(self.current_state, States):
@@ -113,6 +112,8 @@ class GuildBossFarmer(IFarmer):
 
     def fighting_state(self):
         screenshot, window_location = capture_window()
+        if screenshot is None:
+            return
 
         # First, check if we should go back to the initial state
         if find(vio.belgius_hel, screenshot, threshold=0.8):
@@ -128,9 +129,6 @@ class GuildBossFarmer(IFarmer):
             find_and_click(vio.ok_main_button, screenshot, window_location)
             return
 
-        if self._result_handled and find(vio.startbutton, screenshot):
-            self._reset_result_tracking()
-
         result_visible = is_victory_result(screenshot)
         if result_visible:
             if not self._result_handled:
@@ -145,23 +143,11 @@ class GuildBossFarmer(IFarmer):
                 press_key("esc")
                 return
             self.maybe_reset_daily_checkin_flag()
-            if find_and_click(vio.again, screenshot, window_location):
-                self._result_navigation_requested = True
+            find_and_click(vio.again, screenshot, window_location)
             return
         if result_visible:
-            if find_and_click(vio.ok_main_button, screenshot, window_location):
-                self._result_navigation_requested = True
+            find_and_click(vio.ok_main_button, screenshot, window_location)
             return
-
-        if self._result_handled or self._result_navigation_requested:
-            # Keep the guard while any part of the old result is still visible.
-            if (
-                not self._result_navigation_requested
-                or find(vio.victory, screenshot, threshold=VICTORY_THRESHOLD)
-                or find(vio.ok_main_button, screenshot)
-            ):
-                return
-            self._reset_result_tracking()
 
         # Intermediate screens only navigate; each click gets a fresh screenshot next time.
         for image, threshold in (
@@ -172,13 +158,18 @@ class GuildBossFarmer(IFarmer):
             (vio.boss_mission, 0.7),
             (vio.boss_results, 0.7),
         ):
-            if find_and_click(image, screenshot, window_location, threshold=threshold):
+            if find(image, screenshot, threshold=threshold):
+                find_and_click(image, screenshot, window_location, threshold=threshold)
                 return
         if (
             find(vio.victory, screenshot, threshold=VICTORY_THRESHOLD)
             or find(vio.ok_main_button, screenshot)
         ):
             return
+
+        # Again starts combat directly. Only a new battle or team setup rearms counting.
+        if self._result_handled and (find(vio.pause_fight, screenshot) or find(vio.startbutton, screenshot)):
+            self._reset_result_tracking()
 
         # We may need to restore stamina
         if find(vio.stamina_pot, screenshot) and find(vio.restore_stamina, screenshot):
