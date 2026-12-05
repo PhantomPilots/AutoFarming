@@ -160,7 +160,11 @@ extra_clear = Vision("demonic_beasts\\extra.png")
 challenge_restrictions_removed = Vision("demonic_beasts\\challenge_restrictions_removed.png")
 
 # For Bird farming
-demonic_beast = Vision("demonic_beasts\\creature_nest.png")
+demonic_beast = MultiVision(
+    "demonic_beasts\\creature_nest.png",
+    "demonic_beasts\\demonic_beast_new.png",
+    image_name="demonic_beast",
+)
 hraesvelgr = Vision("demonic_beasts\\hraesvelgr.png")
 empty_party = Vision("demonic_beasts\\empty_party.png")
 save_party = Vision("demonic_beasts\\save_party.png")
@@ -350,6 +354,7 @@ normal_difficulty = Vision("demons\\normal.png", image_name="normal_difficulty")
 hard_difficulty = MultiVision(
     "final_boss\\hard_difficulty.png",
     "demons\\hard.png",
+    "demons\\hard_demons_new.png",
     "demon_king\\dk_hard.png",
     image_name="hard_difficulty",
 )
@@ -357,6 +362,7 @@ extreme_difficulty = MultiVision(
     "final_boss\\extreme_difficulty.png",
     "legendary_boss\\lb_extreme.png",
     "demons\\extreme.png",
+    "demons\\extreme_demons_new.png",
     "demon_king\\dk_extreme.png",
     "boss_battle\\boss_floor_extreme.png",
     image_name="extreme_difficulty",
@@ -365,6 +371,7 @@ hell_difficulty = MultiVision(
     "final_boss\\hell_difficulty.png",
     "legendary_boss\\lb_hell.png",
     "demons\\hell.png",
+    "demons\\hell_demons_new.png",
     "demon_king\\dk_hell.png",
     image_name="hell_difficulty",
 )
@@ -373,7 +380,11 @@ challenge_difficulty = MultiVision(
     "legendary_boss\\lb_challenge.png",
     image_name="challenge_difficulty",
 )
-chaos_difficulty = Vision("demons\\chaos.png", image_name="chaos_difficulty")
+chaos_difficulty = MultiVision(
+    "demons\\chaos.png",
+    "demons\\chaos_new.png",
+    image_name="chaos_difficulty",
+)
 boss_destroyed = Vision("final_boss\\boss_destroyed.png")
 boss_results = Vision("final_boss\\boss_results.png")
 boss_mission = Vision("final_boss\\boss_mission.png")
@@ -390,6 +401,9 @@ legendary_boss_min_button = Vision("legendary_boss\\lb_min_btn.png")
 legendary_boss_final_score = Vision("legendary_boss\\lb_final_score.png")
 
 # For demon farming
+daily = Vision("daily.png")
+weekly = Vision("weekly.png")
+death_match = Vision("demons\\death_match.png")
 boss_menu = Vision("demons\\demons.jpg")
 red_demon = Vision("demons\\red_demon.png")
 gray_demon = Vision("demons\\gray_demon.png")
@@ -411,7 +425,11 @@ belgius_hel = Vision("guild_boss\\belguis_hel.png")
 kh_rank = Vision("guild_boss\\knighthood_rank.png")
 
 # Demon King
-demon_king = Vision("demon_king\\demon_king.png")
+demon_king = MultiVision(
+    "demon_king\\demon_king.png",
+    "demon_king\\demon_king_new.png",
+    image_name="demon_king",
+)
 x3 = Vision("demon_king\\x3.png")
 register_coins = Vision("demon_king\\register_coins.png")
 switch_dk_team = Vision("demon_king\\switch_dk_team.png")
@@ -491,7 +509,11 @@ exit_cross = Vision("dailies\\exit_cross.png")
 meli_affection = Vision("dailies\\meli_affection.png")
 perci_affection = Vision("dailies\\perci_affection.png")
 # Brawl
-brawl = Vision("dailies\\brawl.png")
+brawl = MultiVision(
+    "dailies\\brawl.png",
+    "dailies\\brawl_new.png",
+    image_name="brawl",
+)
 receive_brawl = Vision("dailies\\receive_brawl.png")
 receive_brawl_extended = Vision("dailies\\receive_brawl_extended.png")
 view_pvp_results = Vision("dailies\\view_results.png")

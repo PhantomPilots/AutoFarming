@@ -2,7 +2,7 @@
   "schema_version": 2,
   "id": "indura_farmer",
   "display_name": "Indura Farmer",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "core_api_version": 1,
   "placement_after": "Demon Farmer",
   "accepts_game_password": true,
@@ -10,13 +10,13 @@
   "image": "assets/gui/indura_farmer.jpg",
   "source": {
     "submodule_path": "private_sources/private_farmers",
-    "commit": "ff358efa015c478e520ae9fe9a66a2bcc6c8d2c8"
+    "commit": "f9a0a369ab4a569f3b015869918f65dd87af4a00"
   },
   "artifact": {
     "python_tag": "cp312",
     "platform_tag": "win_amd64",
-    "wheel": "wheels/autofarmers_indura_core-1.5.0-cp312-cp312-win_amd64.whl",
-    "sha256": "81f2c0c625285541b74bddd6a80f4b57726a464d962788a9ffcff1a245d1f5e2",
+    "wheel": "wheels/autofarmers_indura_core-1.5.1-cp312-cp312-win_amd64.whl",
+    "sha256": "a15391aeff2e8c23568a53ac48fcbfa4c79e80bbba41895df9f9375e87153dca",
     "module": "autofarmers_indura_core",
     "callable": "main"
   },

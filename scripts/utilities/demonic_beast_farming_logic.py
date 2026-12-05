@@ -123,11 +123,6 @@ class DemonicBeastFarmer(IFarmer):
         """This should be the original state. Let's go to the Demonic Beast menu"""
         screenshot, window_location = capture_window()
 
-        if DemonicBeastFarmer.current_floor == 1 and find(vio.floor_3_cleared_db, screenshot):
-            print("Detected floor cleared image, moving to RESETTING_DB...")
-            self.current_state = States.RESETTING_DB
-            return
-
         # Limit generic reset-popup detection to the outer entry/reset path; between-floor states can show normal battle skip UI.
         if DemonicBeastFarmer.current_floor == 1 and self._handle_daily_reset_entrypoint(screenshot, window_location):
             return
@@ -137,26 +132,27 @@ class DemonicBeastFarmer(IFarmer):
             return
         self.maybe_reset_daily_checkin_flag()
 
-        # When coming from 'resetting DB'
-        find_and_click(vio.ok_main_button, screenshot, window_location)
-
-        # If we're back in the tavern, click on the battle menu.
-        find_and_click(vio.battle_menu, screenshot, window_location, threshold=0.6)
-
-        # If we're in the battle menu, click on Demonic Beast
-        find_and_click(vio.demonic_beast, screenshot, window_location)
+        for button in (vio.battle_menu, vio.weekly, vio.demonic_beast):
+            threshold = 0.6 if button is vio.battle_menu else 0.7
+            if find_and_click(button, screenshot, window_location, threshold=threshold, sleep_time=0.2):
+                return
 
         # First fight of the week
-        find_and_click(vio.challenge_restrictions_removed, screenshot, window_location)
-
-        # Use the visible beast's position to move toward our target.
-        if not navigate_to_demonic_beast(
-            self.db_image, screenshot, window_location, ordered_beasts=self.beast_navigation_images()
-        ):
+        if find_and_click(vio.challenge_restrictions_removed, screenshot, window_location, sleep_time=0.2):
             return
 
-        # Go into the 'Demonic Beast' section
-        find_and_click(self.db_image, screenshot, window_location)
+        # Use the visible beast's position to move toward our target.
+        if find(vio.demonic_beast_battle, screenshot):
+            if navigate_to_demonic_beast(
+                self.db_image, screenshot, window_location, ordered_beasts=self.beast_navigation_images()
+            ):
+                find_and_click(self.db_image, screenshot, window_location, sleep_time=0.2)
+            return
+
+        if DemonicBeastFarmer.current_floor == 1 and find(vio.floor_3_cleared_db, screenshot):
+            print("Detected floor cleared image, moving to RESETTING_DB...")
+            self.current_state = States.RESETTING_DB
+            return
 
         if find(vio.empty_party, screenshot) or find(vio.save_party, screenshot):
             # We have to set the party.
@@ -167,22 +163,26 @@ class DemonicBeastFarmer(IFarmer):
             # We're in the Bird screen, but assuming the party is set. Go to READY FIGHT FLOOR 1 state!
             print("Getting ready to fight.")
             self.current_state = States.READY_TO_FIGHT
+        else:
+            # Recover from confirmation popups when no navigation screen was recognized.
+            find_and_click(vio.ok_main_button, screenshot, window_location, sleep_time=0.2)
 
     def set_party_state(self):
 
         screenshot, window_location = capture_window()
 
-        if find_and_click(vio.ok_main_button, screenshot, window_location):
+        if find_and_click(vio.ok_main_button, screenshot, window_location, sleep_time=0.2):
             # We're ready to start fighting floor 1!
             print("Getting ready to fight.")
             self.current_state = States.READY_TO_FIGHT
             return
 
         # Click on "set party"
-        find_and_click(vio.empty_party, screenshot, window_location)
+        if find_and_click(vio.empty_party, screenshot, window_location, sleep_time=0.2):
+            return
 
         # Save the party
-        find_and_click(vio.save_party, screenshot, window_location)
+        find_and_click(vio.save_party, screenshot, window_location, sleep_time=0.2)
 
     @staticmethod
     def _floor_search_image(screenshot: np.ndarray) -> np.ndarray:
@@ -191,9 +191,7 @@ class DemonicBeastFarmer(IFarmer):
         return crop_region(screenshot, Coordinates.get_coordinates("floor_region"))
 
     @staticmethod
-    def _japan_floor_match(
-        floor_img_region: np.ndarray, floor_images: tuple, threshold: float
-    ) -> int:
+    def _japan_floor_match(floor_img_region: np.ndarray, floor_images: tuple, threshold: float) -> int:
         """Choose the strongest JP floor match when similar labels both pass the threshold."""
         best_floor = -1
         best_score = threshold
@@ -201,9 +199,7 @@ class DemonicBeastFarmer(IFarmer):
             for needle in floor_image.needle_imgs:
                 if needle.shape[0] > floor_img_region.shape[0] or needle.shape[1] > floor_img_region.shape[1]:
                     continue
-                _, score, _, _ = cv2.minMaxLoc(
-                    cv2.matchTemplate(floor_img_region, needle, cv2.TM_CCOEFF_NORMED)
-                )
+                _, score, _, _ = cv2.minMaxLoc(cv2.matchTemplate(floor_img_region, needle, cv2.TM_CCOEFF_NORMED))
                 if score >= threshold and (best_floor == -1 or score > best_score):
                     best_floor, best_score = floor, score
         return best_floor
@@ -248,24 +244,28 @@ class DemonicBeastFarmer(IFarmer):
 
         screenshot, window_location = capture_window()
 
-        # In case we didn't properly click it
-        find_and_click(vio.ok_main_button, screenshot, window_location)
+        if self.is_fight_loading_screen(screenshot):
+            print("Starting the floor fight.")
+            self.current_state = States.FIGHTING_FLOOR
+            return
 
         # Get the floor coordinates of the available floor, and click on the corresponding floor
         if floor_coordinates := find_floor_coordinates(screenshot):
-            find_and_click(
+            if find_and_click(
                 vio.available_floor,
                 screenshot,
                 window_location,
                 point_coordinates=floor_coordinates,
                 threshold=0.8,
-            )
+                sleep_time=0.2,
+            ):
+                return
 
         # We may need to restore stamina
         if (
             IFarmer.stamina_pots < self.max_stamina_pots
             and find(vio.stamina_pot, screenshot)
-            and find_and_click(vio.restore_stamina, screenshot, window_location)
+            and find_and_click(vio.restore_stamina, screenshot, window_location, sleep_time=0.2)
         ):
             # Keep track of how many stamina pots we used
             IFarmer.stamina_pots += 1
@@ -281,20 +281,17 @@ class DemonicBeastFarmer(IFarmer):
             # We need to reset the DB fighter if we entered the wrong floor
             if DemonicBeastFarmer.current_floor == -1:
                 print("We entered the wrong floor! Resetting DB...")
-                if find_and_click(vio.back, screenshot, window_location):
+                if find_and_click(vio.back, screenshot, window_location, sleep_time=0.2):
                     self.current_state = States.RESETTING_DB
                 return
 
             if not self.on_ready_to_fight_before_start(screenshot):
                 return
 
-        # Click on start
-        find_and_click(vio.startbutton, screenshot, window_location)
+            find_and_click(vio.startbutton, screenshot, window_location, sleep_time=0.2)
+            return
 
-        if self.is_fight_loading_screen(screenshot):
-            # The 'Start' button went through, fight starting!
-            print("Starting the floor fight.")
-            self.current_state = States.FIGHTING_FLOOR
+        find_and_click(vio.ok_main_button, screenshot, window_location, sleep_time=0.2)
 
     def fighting_floor(self):
         """This state contains the entire fight."""

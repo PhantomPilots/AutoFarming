@@ -14,8 +14,11 @@ from utilities.reward_sets import RewardSet
 from utilities.reward_tracker import VICTORY_THRESHOLD, RewardTracker, is_victory_result
 from utilities.utilities import (
     capture_window,
+    drag_im,
     find,
     find_and_click,
+    find_rect,
+    get_click_point_from_rectangle,
 )
 from utilities.vision import Vision
 
@@ -27,6 +30,7 @@ class States(Enum):
     LOOKING_FOR_DEMON = 1
     READY_TO_FIGHT = 2
     FIGHTING_DEMON = 3
+    PREPARING_DEMON = 4
 
 
 class IDemonFarmer(IFarmer):
@@ -110,9 +114,20 @@ class IDemonFarmer(IFarmer):
             f"We destroyed {IDemonFarmer.demons_destroyed}/{IDemonFarmer.num_tries} demons and missed {IDemonFarmer.missed_invites} invites."
         )
 
-    def configure_difficulty(self, screenshot, window_location):
-        """Select the difficulty used by the public automatic demon flow."""
-        find_and_click(vio.hell_difficulty, screenshot, window_location, threshold=0.6)
+    def configure_difficulty(self, screenshot, window_location, *, difficulty=vio.hell_difficulty):
+        """Select the difficulty or swipe to reveal more options."""
+        if find_and_click(difficulty, screenshot, window_location, threshold=0.6, sleep_time=1):
+            self.current_state = States.LOOKING_FOR_DEMON
+            print("Looking for a demon fight.")
+            return
+
+        for anchor in (vio.hard_difficulty, vio.extreme_difficulty):
+            rectangle = find_rect(anchor, screenshot, threshold=0.6)
+            if rectangle is not None:
+                x, y = get_click_point_from_rectangle(rectangle)
+                drag_im((x, y), (1, y), window_location)
+                time.sleep(1)
+                return
 
     def inspect_invitation(self, screenshot, window_location):
         """Allow specialized farmers to inspect an invitation before it is accepted."""
@@ -152,6 +167,7 @@ class IDemonFarmer(IFarmer):
             # Going to the fight!
             self.current_state = States.FIGHTING_DEMON
             print(f"We're still fighting, we were wrong!")
+            return
 
         if find(vio.preparation_incomplete, screenshot):
             # We're waiting to click on preparation incomplete!
@@ -165,6 +181,26 @@ class IDemonFarmer(IFarmer):
             print("Looking for a demon fight.")
             return
 
+        # Handle ordinary menus before the broader difficulty and popup searches.
+        for button in (vio.battle_menu, vio.boss_menu, vio.daily):
+            threshold = 0.6 if button is vio.battle_menu else 0.7
+            if find_and_click(button, screenshot, window_location, threshold=threshold, sleep_time=1):
+                return
+
+        if find(vio.hard_difficulty, screenshot) or find(vio.extreme_difficulty, screenshot):
+            # Select the demon once so it doesn't reset the difficulty list after a swipe.
+            if "red" not in self.demon_to_farm.image_name.lower():
+                if not find_and_click(self.demon_to_farm, screenshot, window_location, sleep_time=1):
+                    return
+            self.current_state = States.PREPARING_DEMON
+            return
+
+        # Real Time also appears behind the difficulty picker, so check it afterwards.
+        for button in (vio.real_time, vio.death_match):
+            threshold = 0.6 if button is vio.real_time else 0.7
+            if find_and_click(button, screenshot, window_location, threshold=threshold, sleep_time=1):
+                return
+
         if self._handle_daily_reset_entrypoint(screenshot, window_location):
             if IFarmer.do_dailies:
                 logger.info("We entered the daily reset state!")
@@ -174,19 +210,9 @@ class IDemonFarmer(IFarmer):
         if find(vio.ok_main_button, screenshot) and not find(self.demon_to_farm, screenshot):
             find_and_click(vio.ok_main_button, screenshot, window_location, threshold=0.7, sleep_time=1)
 
-        # Go to battle menu
-        find_and_click(vio.battle_menu, screenshot, window_location, threshold=0.6, sleep_time=1)
-
-        # Go to demons
-        find_and_click(vio.boss_menu, screenshot, window_location, sleep_time=1)
-
-        # Click on real-time menu
-        find_and_click(vio.real_time, screenshot, window_location, threshold=0.6, sleep_time=0.2)
-
-        # Click on the demon to farm (if it's not Red, since Red is by default)
-        if "red" not in self.demon_to_farm.image_name.lower():
-            find_and_click(self.demon_to_farm, screenshot, window_location, sleep_time=0.2)
-
+    def preparing_demon_state(self):
+        """Find and select the difficulty before looking for a demon fight."""
+        screenshot, window_location = capture_window()
         self.configure_difficulty(screenshot, window_location)
 
     def wait_for_accepting_invite(self):
@@ -335,7 +361,11 @@ class IDemonFarmer(IFarmer):
             # And kill the fighter in case we have it
             self.stop_active_fight()
             self._reset_result_tracking()
-        elif not ok_visible and not self._result_handled and not find(vio.victory, screenshot, threshold=VICTORY_THRESHOLD):
+        elif (
+            not ok_visible
+            and not self._result_handled
+            and not find(vio.victory, screenshot, threshold=VICTORY_THRESHOLD)
+        ):
             self.ensure_fight_started(screenshot, window_location)
 
     def dailies_complete_callback(self):
@@ -417,10 +447,12 @@ class DemonFarmer(IDemonFarmer):
                 States.LOOKING_FOR_DEMON: self.looking_for_demon_state,
                 States.READY_TO_FIGHT: self.ready_to_fight_state,
                 States.FIGHTING_DEMON: fighting_demon_state,
+                States.PREPARING_DEMON: self.preparing_demon_state,
             },
             login_return_state=States.GOING_TO_DEMONS,
             sleep_seconds=0.01,
         )
 
     def before_state_loop_iteration(self) -> None:
+        self.rotate_demon()
         self.rotate_demon()

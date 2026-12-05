@@ -554,7 +554,9 @@ class DailyFarmer:
             DailyFarmer.current_state = States.BRAWL_STATE
             return
 
-        if find_and_click(vio.battle_menu, screenshot, window_location, threshold=0.6):
+        if find_and_click(vio.battle_menu, screenshot, window_location, threshold=0.6) or find_and_click(
+            vio.weekly, screenshot, window_location
+        ):
             return
 
         find_and_click(vio.ok_main_button, screenshot, window_location)

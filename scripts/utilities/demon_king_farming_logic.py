@@ -100,11 +100,13 @@ class DemonKingFarmer(IFarmer):
         return DemonKingHardBattleStrategy
 
     def _click_difficulty(self, screenshot: np.ndarray, window_location: tuple):
-        """Click on the desired difficulty"""
+        """Select or reveal the difficulty; return whether an action was taken."""
         if DemonKingFarmer.dk_difficulty == "hell":
-            find_and_click(vio.hell_difficulty, screenshot, window_location)
+            return find_and_click(vio.hell_difficulty, screenshot, window_location, sleep_time=0.3)
         elif DemonKingFarmer.dk_difficulty == "hard":
-            if not find_and_click(vio.hard_difficulty, screenshot, window_location):
+            if find_and_click(vio.hard_difficulty, screenshot, window_location, sleep_time=0.3):
+                return True
+            else:
                 extreme_rect = find_rect(vio.extreme_difficulty, screenshot, threshold=0.6)
                 hell_rect = find_rect(vio.hell_difficulty, screenshot, threshold=0.6)
                 if extreme_rect is not None and hell_rect is not None:
@@ -113,12 +115,12 @@ class DemonKingFarmer(IFarmer):
                         get_click_point_from_rectangle(hell_rect),
                         window_location,
                     )
+                    time.sleep(0.5)
+                    return True
+        return False
 
     def going_to_dk_state(self):
         screenshot, window_location = capture_window()
-
-        # In case we come from a complete fight
-        find_and_click(vio.ok_main_button, screenshot, window_location)
 
         if find(vio.register_coins, screenshot):
             self.current_state = States.OPEN_DK
@@ -130,12 +132,17 @@ class DemonKingFarmer(IFarmer):
             print("Starting the Demon King fight.")
             return
 
-        find_and_click(vio.apply, screenshot, window_location)
+        for button, threshold in ((vio.battle_menu, 0.6), (vio.weekly, 0.7), (vio.demon_king, 0.8)):
+            if find_and_click(button, screenshot, window_location, threshold=threshold, sleep_time=0.3):
+                return
 
-        self._click_difficulty(screenshot, window_location)
+        if find_and_click(vio.apply, screenshot, window_location, sleep_time=0.3):
+            return
+        if self._click_difficulty(screenshot, window_location):
+            return
 
-        find_and_click(vio.demon_king, screenshot, window_location, threshold=0.8)
-        find_and_click(vio.battle_menu, screenshot, window_location, threshold=0.6)
+        # Recover from result popups when no navigation action was available.
+        find_and_click(vio.ok_main_button, screenshot, window_location, sleep_time=0.3)
 
     def open_dk_state(self):
         """Open the DK fight"""
