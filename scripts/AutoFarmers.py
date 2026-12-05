@@ -1194,7 +1194,7 @@ class FarmerController(QObject):
     def _blocked_by_devtest(self) -> bool:
         if not self.devtest_busy:
             return False
-        self._append_output("Close the DevTest image window or click Stop in DevTest first.\n")
+        self._append_output("Close the DevTools image window or click Stop in DevTools first.\n")
         return True
 
     def handle_stdout(self):
@@ -1666,7 +1666,7 @@ class AboutTab(QWidget):
         if self.updating:
             return  # Already updating
         if not self._update_allowed_supplier():
-            self.status_label.setText("Close the DevTest image window or click Stop in DevTest first.")
+            self.status_label.setText("Close the DevTools image window or click Stop in DevTools first.")
             return
 
         # Start the update process
@@ -2331,7 +2331,7 @@ class DevTestController(QObject):
         if self.is_busy:
             return
         if not self._can_start_supplier():
-            self.output_appended.emit("Pause or stop all Farmers and finish any update before using DevTest.\n")
+            self.output_appended.emit("Pause or stop all Farmers and finish any update before using DevTools.\n")
             return
         try:
             if self._temporary_images is None:
@@ -3864,7 +3864,7 @@ class MainWindow(QMainWindow):
         settings_btn.clicked.connect(lambda: self._show_page("settings"))
         top_lay.addWidget(settings_btn)
 
-        devtest_btn = QPushButton("⚗ DevTest")
+        devtest_btn = QPushButton("🛠 DevTools")
         devtest_btn.setStyleSheet(_BTN_TOP_STYLE)
         devtest_btn.clicked.connect(lambda: self._show_page("devtest"))
         top_lay.addWidget(devtest_btn)
@@ -4013,7 +4013,7 @@ class MainWindow(QMainWindow):
         )
         self._game_version_combo.setEnabled(enabled)
         if self._devtest_controller.is_busy:
-            self._game_version_combo.setToolTip("Finish DevTest before changing the game version.")
+            self._game_version_combo.setToolTip("Finish DevTools before changing the game version.")
         elif enabled:
             self._game_version_combo.setToolTip("Choose which game client the next farmer will recognize.")
         else:
@@ -4051,7 +4051,7 @@ class MainWindow(QMainWindow):
     @property
     def devtest_wrapper(self) -> QWidget:
         if self._devtest_wrapper is None:
-            self._devtest_wrapper = self._wrap_with_back_bar(self.devtest_tab, "DevTest")
+            self._devtest_wrapper = self._wrap_with_back_bar(self.devtest_tab, "DevTools")
             self.stack.addWidget(self._devtest_wrapper)
         return self._devtest_wrapper
 
@@ -4234,7 +4234,7 @@ class MainWindow(QMainWindow):
 
     def _toggle_theme(self):
         if self._devtest_controller.is_busy:
-            QMessageBox.information(self, "DevTest is open", "Finish or stop DevTest before changing the theme.")
+            QMessageBox.information(self, "DevTools is open", "Finish or stop DevTools before changing the theme.")
             return
         if self._any_farmer_running():
             QMessageBox.information(

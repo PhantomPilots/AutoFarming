@@ -1,7 +1,8 @@
-"""Public, one-shot DevTest tools, usable from the GUI or command line."""
+"""Public, one-shot development tools, usable from the GUI or command line."""
 
 import argparse
 import contextlib
+import copy
 import ctypes
 import json
 import math
@@ -27,7 +28,7 @@ def initialize_dpi_awareness():
     set_thread.argtypes = [ctypes.c_void_p]
     set_thread.restype = ctypes.c_void_p
     if not set_thread(context):
-        raise RuntimeError("Could not prepare screen scaling for DevTest. Please try again.")
+        raise RuntimeError("Could not prepare screen scaling for DevTools. Please try again.")
 
 
 def valid_threshold(value):
@@ -75,7 +76,7 @@ def private_vision_provider(module):
     listing = getattr(module, "list_devtest_visions", None)
     lookup = getattr(module, "get_devtest_vision", None)
     if not callable(listing) or not callable(lookup):
-        raise ValueError("This Farmer needs a newer build for DevTest.")
+        raise ValueError("This Farmer needs a newer build for DevTools.")
     return listing, lookup
 
 
@@ -154,12 +155,38 @@ def show_image(image, title, callback=None):
         cv2.destroyAllWindows()
 
 
+class _ScreenshotMatchingStrategy:
+    @staticmethod
+    def find_all_rectangles(image, template, **kwargs):
+        """Keep distinct score peaks without comparing every matching pixel pair."""
+        import cv2
+        import numpy as np
+
+        scores = cv2.matchTemplate(image, template, kwargs.get("method", cv2.TM_CCOEFF_NORMED))
+        height, width = template.shape[:2]
+        kernel = np.ones((max(3, height | 1), max(3, width | 1)), np.uint8)
+        peaks = (scores >= kwargs.get("threshold", 0.7)) & (scores == cv2.dilate(scores, kernel))
+        # A flat peak represents one location, rather than thousands of candidates.
+        _, labels = cv2.connectedComponents(peaks.astype(np.uint8), connectivity=8)
+        positions = np.flatnonzero(peaks)
+        _, first = np.unique(labels.flat[positions], return_index=True)
+        y, x = np.unravel_index(positions[first], scores.shape)
+        rectangles = np.column_stack((x, y, np.full(x.size, width), np.full(x.size, height)))
+        return rectangles, scores[y, x]
+
+
 def screenshot_testing(screenshot, vision_image, threshold=0.7, *, best_only=False):
     """Draw every match, displaying the screenshot even when nothing matches."""
     import cv2
 
     if best_only:
-        raise ValueError("DevTest always shows all matches.")
+        raise ValueError("DevTools always shows all matches.")
+    from utilities.pattern_match_strategies import TemplateMatchingStrategy
+
+    if vision_image.matching_strategy is TemplateMatchingStrategy:
+        vision_image = copy.copy(vision_image)
+        vision_image.matching_strategy = _ScreenshotMatchingStrategy
+    print("Looking for matches...", flush=True)
     matches = vision_image.find_all_rectangles(screenshot, threshold=threshold)
     if matches is None:
         raise ValueError("The image template could not be loaded. Check its image file.")
@@ -168,7 +195,7 @@ def screenshot_testing(screenshot, vision_image, threshold=0.7, *, best_only=Fal
     for x, y, width, height in rectangles:
         cv2.rectangle(result, (int(x), int(y)), (int(x + width), int(y + height)), (0, 255, 0), 2)
     print(f"Found {len(rectangles)} matches." if len(rectangles) else "No matches found.", flush=True)
-    show_image(result, "DevTest - Screenshot testing")
+    show_image(result, "DevTools - Screenshot testing")
     return result
 
 
@@ -180,7 +207,7 @@ def determine_relative_coordinates(screenshot):
             print(f"Coordinates: ({x}, {y})", flush=True)
 
     print("Click the image to read coordinates from its top-left corner.", flush=True)
-    show_image(screenshot, "DevTest - Coordinates", clicked)
+    show_image(screenshot, "DevTools - Coordinates", clicked)
     return screenshot
 
 
@@ -217,7 +244,7 @@ def capture_cards(num_units, *, types_only=False):
         print(f"Card {index}: {label}", flush=True)
         images.append(get_card_type_image(card.card_image, num_units=num_units) if types_only else card.card_image)
     result = concatenate_images(images)
-    show_image(result, "DevTest - Card types" if types_only else "DevTest - Hand")
+    show_image(result, "DevTools - Card types" if types_only else "DevTools - Hand")
     return result
 
 
@@ -231,7 +258,7 @@ def crop_region_from_points(shape, start, end):
 def pick_crop(screenshot):
     import cv2
 
-    title = "DevTest - Select crop"
+    title = "DevTools - Select crop"
     state = {"start": None, "region": None}
 
     def dragged(event, x, y, _flags, _params):
@@ -271,12 +298,13 @@ def pick_crop(screenshot):
     x1, y1, x2, y2 = state["region"]
     result = screenshot[y1:y2, x1:x2].copy()
     print(f"Crop: ({x1}, {y1}, {x2}, {y2}) — {x2 - x1} × {y2 - y1} pixels", flush=True)
-    show_image(result, "DevTest - Crop")
+    show_image(result, "DevTools - Crop")
     return result
 
 
 def run_action(args):
     initialize_dpi_awareness()
+    print("Preparing the tool...", flush=True)
     from utilities.capture_window import capture_window, resize_7ds_window
 
     # Validate names before moving the game window.
@@ -295,7 +323,7 @@ def run_action(args):
         return determine_relative_coordinates(screenshot)
     if args.action == "crop":
         return pick_crop(screenshot)
-    show_image(screenshot, "DevTest - Screenshot")
+    show_image(screenshot, "DevTools - Screenshot")
     return screenshot
 
 
