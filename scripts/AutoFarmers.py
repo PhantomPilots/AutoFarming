@@ -1642,6 +1642,7 @@ class AboutTab(QWidget):
         req_label.setAlignment(Qt.AlignTop)
         req_label.setText("""
 <p><strong>⚙️ Requirements:</strong><br>
+• Python 3.12 (64-bit) only<br>
 • Official 7DS PC Beta Client<br>
 • Portrait mode (disable landscape)<br>
 • Game set to English<br>

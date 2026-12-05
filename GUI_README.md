@@ -72,7 +72,7 @@ python scripts/development.py crop
 
 ### Requirements
 
-- **Python 3.12 (64-bit)**: Download from Microsoft Store (recommended) or python.org. Compiled extensions require this exact version.
+- **Python 3.12 (64-bit)**: Download from Microsoft Store (recommended) or python.org. AutoFarmers only supports Python 3.12.
 - **All AutoFarmers Dependencies**: Run `python -m pip install -r requirements.txt` in the main `AutoFarmers/` folder
 
 ### Important Notes

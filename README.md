@@ -33,8 +33,7 @@ To keep up-to-date with any updates, you'll need to install [Git](https://gitfor
 
 #### Python 
 
-Install Python ~~<b>3.10</b> or <b>3.11</b>~~  <b>3.12</b> from the Microsoft Store:<br>
-<img src="readme_images/python311.png" alt="IDLE app" width="200"/><br>
+Install **Python 3.12 (64-bit)** from the Microsoft Store or python.org. AutoFarmers only supports Python 3.12.
 
 #### Download the code
 
