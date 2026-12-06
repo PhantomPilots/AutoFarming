@@ -143,10 +143,3 @@ Minimum Unit Requirements:
 * Sabunak 4/6 Minimum Link
 * OG Roxy of Frenzy or the Christmas one 6/6 Link
 * UR Escanor or Skuld 3/6 Minimum Link
-
-## Final Boss farming script
-
-It's in `scripts/FinalBossFarmer.py`, and it accepts all difficulties. To change the difficulty, simply change the desired difficulty name in the script. It may default to either "challenge" or "hell", pay attention in which one you want:
-
-<img src="readme_images/final_boss_difficulty.png" width="400"/>
-

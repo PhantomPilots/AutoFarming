@@ -28,7 +28,7 @@ A beautiful graphical user interface for the AutoFarmers project that provides e
 3. **Configure Settings**: Fill in the required settings in the left panel:
    - **Password**: Your account password (optional, for auto-login)
    - **Clears**: Number of runs or "inf" for infinite farming
-   - **Difficulty**: For applicable farmers (Demon, Final Boss)
+   - **Difficulty**: For applicable farmers (Demon, Legendary Boss)
    - **Demons to Farm**: For Demon Farmer, select which demons to battle
    - **Time to Sleep**: How long to wait between actions (in seconds)
    - **Do Dailies**: Check this box to complete daily missions automatically
@@ -67,7 +67,6 @@ python scripts/development.py crop
 - **Deer Floor 4**: Farm Eikthyrnir floor 4
 - **Dogs Farmer**: Farm Skoll and Hati floors 1-3 for dog materials
 - **Snake Farmer**: Farm Nidhogrr floors 1-3 for snake materials (whale mode available)
-- **Final Boss**: Battle final bosses with different difficulty levels
 - **Daily Quests Farmer**: Run standalone daily missions, with optional daily PVP
 
 ### Requirements

@@ -528,7 +528,6 @@ FARMER_IMAGES = {
     "Tower Trials": "tower_trials_farmer.jpg",
     "Snake Farmer": "snake_farmer.png",
     "Rat Farmer": "rat_farmer.jpg",
-    "Final Boss": "final_boss.png",
     "Legendary Boss": "legendary_boss.png",
     "Accounts Farmer": "accounts_farmer.jpg",
     "Daily Quests Farmer": "daily_farmer.png",
@@ -716,20 +715,6 @@ FARMERS = [
                 "default": "hard",
             },
             {"name": "--num-clears", "label": "Num clears", "type": "text", "default": "10"},
-        ],
-    },
-    {
-        "name": "Final Boss",
-        "script": "FinalBossFarmer.py",
-        "args": [
-            {
-                "name": "--difficulty",
-                "label": "Difficulty",
-                "type": "dropdown",
-                "choices": ["hard", "extreme", "hell", "challenge"],
-                "default": "hell",
-            },
-            {"name": "--clears", "label": "Clears", "type": "text", "default": "20"},
         ],
     },
     {
@@ -1444,7 +1429,6 @@ class AboutTab(QWidget):
         ("Deer Floor 4", ("deerfloor4farmer.py", "deer_floor4", "deer_floor_4")),
         ("Demon King Farmer", ("demonkingfarmer.py", "demon_king", "dk_")),
         ("Guild Boss Farmer", ("guildbossfarmer.py", "guild_boss")),
-        ("Final Boss Farmer", ("finalbossfarmer.py", "final_boss")),
         ("Legendary Boss Farmer", ("legendarybossfarmer.py", "legendary_boss")),
         ("SA Coin Dungeon Farmer", ("sadungeonfarmer.py", "sa_dungeon", "sa_coin")),
         ("Tower Trials", ("towertrialsfarmer.py", "tower_trials")),
@@ -1622,7 +1606,6 @@ class AboutTab(QWidget):
         farmers_label.setText("""
 <p><strong>Available Farmers:</strong><br>
 • Demon, Bird, Deer, Snake, Dogs farming<br>
-• Final Boss farming<br>
 • Account management and daily quests<br>
 • Equipment farming and constellation rerolls</p>
         """)
