@@ -70,7 +70,7 @@ class GoldFarmer(IFarmer):
 
         find_and_click(vio.sixth_floor, screenshot, window_location)
         find_and_click(vio.gold_dungeon, screenshot, window_location)
-        find_and_click(vio.fs_dungeon, screenshot, window_location)
+        find_and_click(vio.daily, screenshot, window_location)
         find_and_click(vio.battle_menu, screenshot, window_location, threshold=0.6)
 
     def fighting_state(self):
