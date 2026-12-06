@@ -90,7 +90,7 @@ class GuildBossFarmer(IFarmer):
             return
 
         find_and_click(vio.knighthood_boss, screenshot, window_location)
-
+        find_and_click(vio.weekly, screenshot, window_location)
         find_and_click(vio.battle_menu, screenshot, window_location, threshold=0.6)
 
     def finding_boss_state(self):
@@ -161,10 +161,7 @@ class GuildBossFarmer(IFarmer):
             if find(image, screenshot, threshold=threshold):
                 find_and_click(image, screenshot, window_location, threshold=threshold)
                 return
-        if (
-            find(vio.victory, screenshot, threshold=VICTORY_THRESHOLD)
-            or find(vio.ok_main_button, screenshot)
-        ):
+        if find(vio.victory, screenshot, threshold=VICTORY_THRESHOLD) or find(vio.ok_main_button, screenshot):
             return
 
         # Again starts combat directly. Only a new battle or team setup rearms counting.

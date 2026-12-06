@@ -536,7 +536,6 @@ FARMER_IMAGES = {
     "SA Coin Dungeon Farmer": "sa_coin_farmer.png",
     "Guild Boss Farmer": "guild_boss_farmer.jpg",
     "Demon King Farmer": "dk_farmer.jpg",
-    "Boss Battle Farmer": "boss_battle_farmer.png",
     "Gold Farmer": "gold_farmer.jpg",
     "Auto Clear Farmer": "autoticket_farmer.jpg",
 }
@@ -795,11 +794,6 @@ FARMERS = [
         "name": "Reroll Constellation",
         "script": "RerollConstellation.py",
         "args": [{"name": "--max-rerolls", "label": "Max rerolls", "type": "text", "default": "50"}],
-    },
-    {
-        "name": "Boss Battle Farmer",
-        "script": "BossBattleFarmer.py",
-        "args": [],
     },
     {
         "name": "Auto Clear Farmer",
@@ -1452,7 +1446,6 @@ class AboutTab(QWidget):
         ("Guild Boss Farmer", ("guildbossfarmer.py", "guild_boss")),
         ("Final Boss Farmer", ("finalbossfarmer.py", "final_boss")),
         ("Legendary Boss Farmer", ("legendarybossfarmer.py", "legendary_boss")),
-        ("Boss Battle Farmer", ("bossbattlefarmer.py", "boss_battle")),
         ("SA Coin Dungeon Farmer", ("sadungeonfarmer.py", "sa_dungeon", "sa_coin")),
         ("Tower Trials", ("towertrialsfarmer.py", "tower_trials")),
         ("Reroll Constellation", ("rerollconstellation.py", "reroll_constellation")),
@@ -1629,7 +1622,7 @@ class AboutTab(QWidget):
         farmers_label.setText("""
 <p><strong>Available Farmers:</strong><br>
 • Demon, Bird, Deer, Snake, Dogs farming<br>
-• Final Boss and boss battle farming<br>
+• Final Boss farming<br>
 • Account management and daily quests<br>
 • Equipment farming and constellation rerolls</p>
         """)

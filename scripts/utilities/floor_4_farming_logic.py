@@ -120,11 +120,10 @@ class IFloor4Farmer(IFarmer):
         if self._handle_daily_reset_entrypoint(screenshot, window_location):
             return
 
-        # If we're back in the tavern, click on the battle menu.
-        find_and_click(vio.battle_menu, screenshot, window_location, threshold=0.6)
-
-        # If we're in the battle menu, click on Demonic Beast
-        find_and_click(vio.demonic_beast, screenshot, window_location)
+        for button in (vio.battle_menu, vio.weekly, vio.demonic_beast):
+            threshold = 0.6 if button is vio.battle_menu else 0.7
+            if find_and_click(button, screenshot, window_location, threshold=threshold, sleep_time=0.2):
+                return
 
         if not navigate_to_demonic_beast(self.db_image, screenshot, window_location):
             return
