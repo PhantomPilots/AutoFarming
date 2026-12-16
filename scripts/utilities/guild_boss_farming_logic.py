@@ -137,6 +137,16 @@ class GuildBossFarmer(IFarmer):
                 GuildBossFarmer.num_fights += 1
                 logger.info(f"Did {GuildBossFarmer.num_fights} runs. Re-starting the fight!")
                 print("[CLEAR]")
+
+        # Handle the stamina dialog before Again, which can remain visible behind it.
+        if find(vio.stamina_pot, screenshot) and find(vio.restore_stamina, screenshot):
+            if IFarmer.stamina_pots >= self.max_stamina_pots:
+                self.exit_farmer_state("Potion limit reached. Farming stopped.")
+            if find_and_click(vio.restore_stamina, screenshot, window_location):
+                IFarmer.stamina_pots += 1
+                logger.info(f"We've used {IFarmer.stamina_pots} stamina pots")
+            return
+
         # Again can appear on its own after the reward screen, or when resuming a run.
         if find(vio.again, screenshot):
             if self.check_for_dailies():
@@ -167,15 +177,6 @@ class GuildBossFarmer(IFarmer):
         # Again starts combat directly. Only a new battle or team setup rearms counting.
         if self._result_handled and (find(vio.pause_fight, screenshot) or find(vio.startbutton, screenshot)):
             self._reset_result_tracking()
-
-        # We may need to restore stamina
-        if find(vio.stamina_pot, screenshot) and find(vio.restore_stamina, screenshot):
-            if IFarmer.stamina_pots >= self.max_stamina_pots:
-                self.exit_farmer_state("Potion limit reached. Farming stopped.")
-            if find_and_click(vio.restore_stamina, screenshot, window_location):
-                IFarmer.stamina_pots += 1
-                logger.info(f"We've used {IFarmer.stamina_pots} stamina pots")
-                return
 
         # Weird that here, we need a threshold of 0.7 for the AUTO button... But seems to work?
         clicked_image = find_and_click(vio.fb_aut_off, screenshot, window_location, threshold=0.8)
